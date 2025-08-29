@@ -18,6 +18,7 @@
   padding: 8px;
   margin-bottom: 10px;
   border-width: 0;
+  clear: both;
 }
 
 .statistic__container  > .realtime__toggle-container {
@@ -85,6 +86,11 @@
   padding: 2px 10px;
 }
 
+.worker__visibility-icon {
+  font-size: 14px;
+  user-select: none;
+}
+
 /* === Worker page LOGS === */
 
 .statistic__log {
@@ -103,4 +109,58 @@
 
 .c3 svg {
   font: 10px sans-serif;
+}
+
+.nav-tabs {
+  border-bottom: 1px solid #ddd;
+}
+.statistic-nav {
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style: none;
+  border: none;
+}
+
+.nav-tabs > li {
+  float: left;
+  margin-bottom: -1px;
+}
+
+.statistic-nav > li, .statistic-nav > li > a {
+  display: block;
+  position: relative;
+}
+
+.nav-tabs > li.active > a, .nav-tabs > li.active > a:focus, .nav-tabs > li.active > a:hover {
+  color: #555;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-bottom-color: rgb(221, 221, 221);
+  border-bottom-color: transparent;
+  cursor: default;
+}
+
+.nav-tabs > li > a {
+  margin-right: 2px;
+  line-height: 1.42857143;
+  border: 1px solid transparent;
+  border-radius: 4px 4px 0 0;
+}
+
+.statistic-nav > li > a {
+  padding: 10px 15px;
+  border: none;
+}
+
+.statistic-nav > li, .statistic-nav > li > a {
+  display: block;
+  position: relative;
+}
+
+.statistic-nav > li {
+  color: red;
+}
+
+.statistic-nav a {
+  text-decoration: none;
 }

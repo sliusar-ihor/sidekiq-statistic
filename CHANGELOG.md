@@ -1,5 +1,14 @@
 ## HEAD
 
+## v1.6.0
+
+* Add support for Sidekiq 8.0
+  - Update web extension registration to use new `configure` API with required keywords `:name`, `:tab`, `:index`
+  - Remove deprecated `before` method usage and replace with `content_type` calls
+  - Update parameter handling to use new `route_params()` and `url_params()` methods for Sidekiq 8.0+ while maintaining backward compatibility
+  - Fix locale configuration for Sidekiq 8.0+ by using I18n.load_path instead of deprecated settings.locales
+  - Maintain full backward compatibility with older Sidekiq versions
+
 ## v2.0.0
 
 #### BREAK

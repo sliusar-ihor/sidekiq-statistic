@@ -47,7 +47,24 @@ Sidekiq.configure_server do |config|
 end
 
 if defined?(Sidekiq::Web)
-  Sidekiq::Web.register Sidekiq::Statistic::WebApiExtension
-  Sidekiq::Web.register Sidekiq::Statistic::WebExtension
-  Sidekiq::Web.tabs['Statistic'] = 'statistic'
+  # Support for Sidekiq 8.0+ configure API
+  if Sidekiq::Web.respond_to?(:configure)
+    Sidekiq::Web.configure do |config|
+      config.register(Sidekiq::Statistic::WebApiExtension, 
+                     name: 'statistic_api', 
+                     tab: nil, 
+                     index: nil)
+      config.register(Sidekiq::Statistic::WebExtension, 
+                     name: 'statistic', 
+                     tab: 'Statistic', 
+                     index: 'statistic',
+                     root_dir: File.expand_path("statistic/views", File.dirname(__FILE__)),
+                     asset_paths: ["stylesheets", "js"])
+    end
+  else
+    # Fallback for older Sidekiq versions
+    Sidekiq::Web.register Sidekiq::Statistic::WebApiExtension
+    Sidekiq::Web.register Sidekiq::Statistic::WebExtension
+    Sidekiq::Web.tabs['Statistic'] = 'statistic'
+  end
 end

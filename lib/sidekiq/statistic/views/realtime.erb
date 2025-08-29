@@ -1,18 +1,15 @@
-<% add_to_head do %>
-  <link href="<%= root_path %>common.css" media="screen" rel="stylesheet" type="text/css" />
-  <link href="<%= root_path %>sidekiq-statistic-light.css" media="screen and (prefers-color-scheme: light)" rel="stylesheet" type="text/css" />
-  <link href="<%= root_path %>sidekiq-statistic-dark.css" media="screen and (prefers-color-scheme: dark)" rel="stylesheet" type="text/css" />
+<% style_tag "statistic/stylesheets/common.css" %>
+<% style_tag "statistic/stylesheets/sidekiq-statistic-light.css", media: "screen and (prefers-color-scheme: light)"  %>
+<% style_tag "statistic/stylesheets/sidekiq-statistic-dark.css", media: "screen and (prefers-color-scheme: dark)" %>
 
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
-<% end %>
-
-<script type="text/javascript" src="<%= root_path %>c3.js"></script>
-<script type="text/javascript" src="<%= root_path %>realtime_statistic.js"></script>
+<%= script_tag "https://code.jquery.com/jquery-3.6.0.min.js", integrity: "sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=", crossorigin: "anonymous" %>
+<%= script_tag "statistic/js/c3.js" %>
+<%= script_tag "statistic/js/realtime_statistic.js" %>
 
 <div class='statistic'>
   <h2><%= t('RealtimeStatistic') %></h2>
 
-  <ul class="nav nav-tabs">
+  <ul class="statistic-nav nav-tabs">
     <li><a href="<%= root_path %>statistic" class="statistic__tab"><%= t('Index') %></a></li>
     <li class="active"><a href="<%= root_path %>statistic/realtime" class="statistic__tab"><%= t('Realtime') %></a></li>
   </ul>
@@ -50,7 +47,7 @@
           <td><a href="<%= root_path %>statistic/<%= worker %>"><%= worker %></a></td>
           <td>
             <button class="worker__toggle-visibility btn" name="<%= worker %>" data-visible=true>
-              <i class="worker__visibility-icon fa fa-eye"></i>
+              <span class="worker__visibility-icon">👁</span>
             </button>
           </td>
         </tr>

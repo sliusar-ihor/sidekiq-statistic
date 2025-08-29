@@ -10,41 +10,26 @@ module Sidekiq
       CSS_CONTENT_TYPE = { "Content-Type" => "text/css" }
 
       def self.registered(app)
-        Sidekiq::Web.settings.locales << File.expand_path(File.dirname(__FILE__) + '/locales')
+        # Configure locales - handle both Sidekiq 8.0+ and older versions
+        locale_path = File.expand_path(File.dirname(__FILE__) + '/locales')
+        if defined?(Sidekiq::Web.settings) && Sidekiq::Web.respond_to?(:settings)
+          # Legacy Sidekiq versions
+          Sidekiq::Web.settings.locales << locale_path
+        else
+          # Sidekiq 8.0+ - configure I18n directly
+          I18n.load_path += Dir[File.join(locale_path, '*.yml')]
+        end
 
         app.helpers Helpers::Color
         app.helpers Helpers::Date
 
-        app.get '/c3.js' do
-          [200, JAVASCRIPT_CONTENT_TYPE, Views.require_assets('c3.js')]
-        end
-
-        app.get '/realtime_statistic.js' do
-          [200, JAVASCRIPT_CONTENT_TYPE, Views.require_assets('realtime_statistic.js')]
-        end
-
-        app.get '/statistic.js' do
-          [200, JAVASCRIPT_CONTENT_TYPE, Views.require_assets('statistic.js')]
-        end
-
-        app.get '/ui-datepicker.css' do
-          [200, CSS_CONTENT_TYPE, Views.require_assets('styles/ui-datepicker.css')]
-        end
-
-        app.get '/common.css' do
-          [200, CSS_CONTENT_TYPE, Views.require_assets('styles/common.css')]
-        end
-
-        app.get '/sidekiq-statistic-light.css' do
-          [200, CSS_CONTENT_TYPE, Views.require_assets('styles/sidekiq-statistic-light.css')]
-        end
-
-        app.get '/sidekiq-statistic-dark.css' do
-          [200, CSS_CONTENT_TYPE, Views.require_assets('styles/sidekiq-statistic-dark.css')]
-        end
-
         app.get '/statistic' do
-          statistic = Workers.new(*calculate_date_range(params))
+          # Handle both Sidekiq 8.0+ url_params and older params access for query params
+          query_params = respond_to?(:url_params) ? 
+            { 'dateFrom' => url_params('dateFrom'), 'dateTo' => url_params('dateTo') }.compact :
+            params
+            
+          statistic = Workers.new(*calculate_date_range(query_params))
           
           @all_workers = statistic.display
 
@@ -52,7 +37,12 @@ module Sidekiq
         end
 
         app.get '/statistic/charts.json' do
-          charts = Charts.new(*calculate_date_range(params))
+          # Handle both Sidekiq 8.0+ url_params and older params access for query params
+          query_params = respond_to?(:url_params) ? 
+            { 'dateFrom' => url_params('dateFrom'), 'dateTo' => url_params('dateTo') }.compact :
+            params
+            
+          charts = Charts.new(*calculate_date_range(query_params))
           date = {
             format: date_format,
             labels: charts.dates
@@ -74,7 +64,12 @@ module Sidekiq
         app.get '/statistic/realtime/charts.json' do
           realtime = Realtime.new
 
-          json(realtime.statistic(params))
+          # Handle both Sidekiq 8.0+ url_params and older params access for query params  
+          query_params = respond_to?(:url_params) ? 
+            { 'excluded' => url_params('excluded') }.compact :
+            params
+            
+          json(realtime.statistic(query_params))
         end
 
         app.get '/statistic/realtime/charts_initializer.json' do
@@ -82,9 +77,15 @@ module Sidekiq
         end
 
         app.get '/statistic/:worker' do
-          @name = params[:worker]
+          # Handle both Sidekiq 8.0+ route_params and older params access
+          @name = respond_to?(:route_params) ? route_params(:worker) : params[:worker]
 
-          @worker_statistic = Workers.new(*calculate_date_range(params))
+          # Handle both Sidekiq 8.0+ url_params and older params access for query params
+          query_params = respond_to?(:url_params) ? 
+            { 'dateFrom' => url_params('dateFrom'), 'dateTo' => url_params('dateTo') }.compact :
+            params
+
+          @worker_statistic = Workers.new(*calculate_date_range(query_params))
                                      .display_per_day(@name)
 
           render(:erb, Views.require_assets('worker.erb').first)
